@@ -1,58 +1,105 @@
 package models;
-import lombok.AllArgsConstructor;
+
+import jakarta.persistence.*;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.ResolverStyle;
+import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Candidatura a una oferta de empleo. Equivale a una fila de la tabla {@code oferta}.
- * <p>
- * Los getters, los setters y los constructores (uno vacío, para rellenarla desde un formulario,
- * y otro con todos los campos, en el orden en que están declarados) los genera Lombok.
- * </p>
- */
+
 @Data
 @NoArgsConstructor
-@AllArgsConstructor
+@Entity
+@Table(name = "Oferta")
 public class Oferta {
 
-    /** Formato de fecha mostrado y aceptado en la aplicación: dd/MM/yyyy. */
     public static final DateTimeFormatter FORMATO_FECHA =
             DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
 
-    /** Estados válidos de una candidatura. */
     public static final List<String> ESTADOS = List.of("pendiente", "entrevista", "rechazado", "aceptado");
 
-    /** Identificador único (0 si todavía no está guardada). */
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     private long id;
 
-    /** Empresa a la que se postula. */
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "id_empresa")
     private Empresa empresa;
 
-    /** Puesto al que se postula. */
+    @Column(name = "titulo")
     private String titulo;
 
-    /** Descripción de la oferta (puede estar vacía). */
+    @Column(name = "descripcion")
     private String descripcion;
 
-    /** Estado de la candidatura: uno de {@link #ESTADOS}. */
+    @Column(name = "estado")
     private String estado;
 
-    /** Fecha en que se envió la candidatura. */
+    @Column(name = "fecha_postulacion")
     private LocalDate fechaPostulacion;
 
-    /** URL de la oferta (puede estar vacía). */
+    @Column(name = "enlace")
     private String enlace;
 
-    /** Salario ofrecido, o {@code null} si no se conoce. */
+    @Column(name = "salario")
     private Double salario;
 
-    /** Notas personales (pueden estar vacías). */
-    private String notas;
+    @OneToMany(mappedBy = "oferta", cascade = CascadeType.ALL, orphanRemoval = true)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private List<Entrevista> entrevistas = new ArrayList<>();
+
+    @OneToMany(mappedBy = "oferta", cascade = CascadeType.ALL, orphanRemoval = true)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private List<Nota> notas = new ArrayList<>();
+
+    /**
+     * Añade una entrevista a la oferta y la enlaza con ella.
+     *
+     * @param entrevista la entrevista a añadir
+     */
+    public void addEntrevista(Entrevista entrevista) {
+        entrevistas.add(entrevista);
+        entrevista.setOferta(this);
+    }
+
+    /**
+     * Quita una entrevista de la oferta.
+     *
+     * @param entrevista la entrevista a quitar
+     */
+    public void removeEntrevista(Entrevista entrevista) {
+        entrevistas.remove(entrevista);
+        entrevista.setOferta(null);
+    }
+
+    /**
+     * Añade una nota a la oferta y la enlaza con ella.
+     *
+     * @param nota la nota a añadir
+     */
+    public void addNota(Nota nota) {
+        notas.add(nota);
+        nota.setOferta(this);
+    }
+
+    /**
+     * Quita una nota de la oferta.
+     *
+     * @param nota la nota a quitar
+     */
+    public void removeNota(Nota nota) {
+        notas.remove(nota);
+        nota.setOferta(null);
+    }
 
     /**
      * Atajo para las tablas, que no pueden leer {@code empresa.nombre} directamente.

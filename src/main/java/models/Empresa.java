@@ -1,37 +1,87 @@
 package models;
-import lombok.AllArgsConstructor;
+
+import jakarta.persistence.*;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
-/**
- * Empresa a la que se envían candidaturas. Equivale a una fila de la tabla {@code empresa}.
- * <p>
- * Los getters, los setters y los constructores (uno vacío, para rellenarla desde un formulario,
- * y otro con todos los campos) los genera Lombok.
- * </p>
- */
 @Data
 @NoArgsConstructor
-@AllArgsConstructor
+@Entity
+@Table(name = "Empresa")
 public class Empresa {
 
-    /** Identificador único (0 si todavía no está guardada). */
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     private long id;
-    /** Nombre de la empresa; no se puede repetir. */
+    @Column(name = "nombre")
     private String nombre;
-    /** Sector al que se dedica la empresa. */
+    @Column(name = "sector")
     private String sector;
     /** URL del sitio web (puede estar vacía). */
+    @Column(name = "web")
     private String web;
-    /** Fecha en que se registró la empresa. */
+    @Column(name = "fecha_registro")
     private LocalDate fechaRegistro;
+    @OneToMany(mappedBy = "empresa")
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private List<Oferta> ofertas = new ArrayList<>();
+
+    /** Personas de contacto de esta empresa. */
+    @OneToMany(mappedBy = "empresa")
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private List<Contacto> contactos = new ArrayList<>();
 
     /**
-     * Dos empresas guardadas son la misma si tienen el mismo ID. Así un {@code ComboBox}
-     * puede marcar como seleccionada la empresa de una oferta al editarla.
+     * Añade una oferta a la empresa y la enlaza con ella.
+     *
+     * @param oferta la oferta a añadir
      */
+    public void addOferta(Oferta oferta) {
+        ofertas.add(oferta);
+        oferta.setEmpresa(this);
+    }
+
+    /**
+     * Quita una oferta de la empresa.
+     *
+     * @param oferta la oferta a quitar
+     */
+    public void removeOferta(Oferta oferta) {
+        ofertas.remove(oferta);
+        oferta.setEmpresa(null);
+    }
+
+    /**
+     * Añade un contacto a la empresa y lo enlaza con ella.
+     *
+     * @param contacto el contacto a añadir
+     */
+    public void addContacto(Contacto contacto) {
+        contactos.add(contacto);
+        contacto.setEmpresa(this);
+    }
+
+    /**
+     * Quita un contacto de la empresa.
+     *
+     * @param contacto el contacto a quitar
+     */
+    public void removeContacto(Contacto contacto) {
+        contactos.remove(contacto);
+        contacto.setEmpresa(null);
+    }
+
+
     @Override
     public boolean equals(Object otro) {
         if (this == otro) {
