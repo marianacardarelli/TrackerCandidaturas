@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+
+<VBox prefHeight="700.0" prefWidth="420.0" spacing="12.0" styleClass="pantalla" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controllers.EstadisticasController">
+   <children>
+      <Label text="Estadísticas">
+         <font>
+            <Font name="System Bold" size="24.0" />
+         </font>
+      </Label>
+      <Label styleClass="etiqueta" text="Ofertas por empresa">
+         <font>
+            <Font name="System Bold" size="24.0" />
+         </font>
+      </Label>
+      <TableView fx:id="tblOfertasPorEmpresa" prefHeight="150.0" prefWidth="200.0">
+        <columns>
+          <TableColumn fx:id="colEmpresaEstadistica" prefWidth="75.0" text="Empresa" />
+          <TableColumn fx:id="colCantidadEmpresa" prefWidth="75.0" text="Ofertas" />
+        </columns>
+         <columnResizePolicy>
+            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+         </columnResizePolicy>
+      </TableView>
+      <Label styleClass="etiqueta" text="\% éxito por estado">
+         <font>
+            <Font name="System Bold" size="24.0" />
+         </font>
+      </Label>
+      <TableView fx:id="tblExitoPorEstado" prefHeight="150.0" prefWidth="200.0">
+         <columns>
+            <TableColumn fx:id="colEstadoExito" prefWidth="75.0" text="Estado" />
+            <TableColumn fx:id="colPorcentajeExito" prefWidth="75.0" text="\% éxito" />
+         </columns>
+         <columnResizePolicy>
+            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+         </columnResizePolicy>
+      </TableView>
+      <Label styleClass="etiqueta" text="Ofertas por mes">
+         <font>
+            <Font name="System Bold" size="24.0" />
+         </font>
+      </Label>
+      <TableView fx:id="tblOfertasPorMes" prefHeight="150.0" prefWidth="200.0">
+         <columns>
+            <TableColumn fx:id="colMes" prefWidth="75.0" text="Mes" />
+            <TableColumn fx:id="colCantidadMes" prefWidth="75.0" text="Ofertas" />
+         </columns>
+         <columnResizePolicy>
+            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+         </columnResizePolicy>
+      </TableView>
+   </children>
+   <padding>
+      <Insets bottom="16.0" left="16.0" right="16.0" top="16.0" />
+   </padding>
+</VBox>
