@@ -1,6 +1,7 @@
 package utils;
 
 import models.Empresa;
+import models.Nota;
 import models.Oferta;
 
 import java.io.BufferedReader;
@@ -87,7 +88,13 @@ public final class LectorCsv {
                     + columnas[4] + "' no es válida (dd/MM/yyyy).");
         }
         oferta.setEnlace(columnas[5].trim());
-       // oferta.setNotas(columnas[6].trim());
+        String contenidoNota = columnas[6].trim();
+        if (!contenidoNota.isEmpty()) {
+            Nota nota = new Nota();
+            nota.setContenido(contenidoNota);
+            nota.setFecha(LocalDate.now());
+            oferta.addNota(nota);
+        }
         return oferta;
     }
 }

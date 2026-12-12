@@ -15,7 +15,9 @@ public final class Contexto {
     private static final EmpresaService EMPRESA_SERVICE =
             new EmpresaService(SESSION_FACTORY, new EmpresaRepository(SESSION_FACTORY));
     private static final OfertaService OFERTA_SERVICE =
-            new OfertaService(new OfertaJdbcDAO(DATA_SOURCE));
+            new OfertaService(SESSION_FACTORY, new OfertaRepository(SESSION_FACTORY));
+    private static final NotaService NOTA_SERVICE =
+            new NotaService(SESSION_FACTORY, new NotaRepository(SESSION_FACTORY), new OfertaRepository(SESSION_FACTORY));
 
     private static final EntrevistaService ENTREVISTA_SERVICE =
             new EntrevistaService(SESSION_FACTORY, new EntrevistaRepository(SESSION_FACTORY));
@@ -24,7 +26,10 @@ public final class Contexto {
             new ContactoService(SESSION_FACTORY, new ContactoRepository(SESSION_FACTORY));
 
     private static final ImportacionService IMPORTACION_SERVICE =
-            new ImportacionService(new ImportacionJdbcDAO(DATA_SOURCE));
+            new ImportacionService(SESSION_FACTORY, new EmpresaRepository(SESSION_FACTORY), new OfertaRepository(SESSION_FACTORY));
+
+    private static final EstadisticasService ESTADISTICAS_SERVICE =
+            new EstadisticasService(SESSION_FACTORY, new OfertaRepository(SESSION_FACTORY));
 
     private Contexto() {
     }
@@ -62,5 +67,19 @@ public final class Contexto {
      */
     public static ContactoService getContactoService() {
         return CONTACTO_SERVICE;
+    }
+
+    /**
+     * @return servicio de notas compartido por toda la aplicación
+     */
+    public static NotaService getNotaService() {
+        return NOTA_SERVICE;
+    }
+
+    /**
+     * @return servicio de estadísticas compartido por toda la aplicación
+     */
+    public static EstadisticasService getEstadisticasService() {
+        return ESTADISTICAS_SERVICE;
     }
 }
