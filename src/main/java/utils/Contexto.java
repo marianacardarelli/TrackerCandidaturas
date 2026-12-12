@@ -2,10 +2,7 @@ package utils;
 
 import data.*;
 import org.hibernate.SessionFactory;
-import service.EmpresaService;
-import service.EntrevistaService;
-import service.ImportacionService;
-import service.OfertaService;
+import service.*;
 
 import javax.sql.DataSource;
 
@@ -19,6 +16,8 @@ public final class Contexto {
             new EmpresaService(SESSION_FACTORY, new EmpresaRepository(SESSION_FACTORY));
     private static final OfertaService OFERTA_SERVICE =
             new OfertaService(SESSION_FACTORY, new OfertaRepository(SESSION_FACTORY));
+    private static final NotaService NOTA_SERVICE =
+            new NotaService(SESSION_FACTORY, new NotaRepository(SESSION_FACTORY), new OfertaRepository(SESSION_FACTORY));
 
     private static final EntrevistaService ENTREVISTA_SERVICE =
             new EntrevistaService(new EntrevistaJdbcDAO(DATA_SOURCE));
@@ -55,5 +54,13 @@ public final class Contexto {
      */
     public static ImportacionService getImportacionService() {
         return IMPORTACION_SERVICE;
+    }
+    /**
+     * Devuelve el servicio de notas.
+     *
+     * @return el servicio de notas compartido por toda la aplicación
+     */
+    public static NotaService getNotaService() {
+        return NOTA_SERVICE;
     }
 }
