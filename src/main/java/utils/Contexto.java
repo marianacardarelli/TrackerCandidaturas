@@ -20,10 +20,16 @@ public final class Contexto {
             new NotaService(SESSION_FACTORY, new NotaRepository(SESSION_FACTORY), new OfertaRepository(SESSION_FACTORY));
 
     private static final EntrevistaService ENTREVISTA_SERVICE =
-            new EntrevistaService(new EntrevistaJdbcDAO(DATA_SOURCE));
+            new EntrevistaService(SESSION_FACTORY, new EntrevistaRepository(SESSION_FACTORY));
+
+    private static final ContactoService CONTACTO_SERVICE =
+            new ContactoService(SESSION_FACTORY, new ContactoRepository(SESSION_FACTORY));
 
     private static final ImportacionService IMPORTACION_SERVICE =
             new ImportacionService(SESSION_FACTORY, new EmpresaRepository(SESSION_FACTORY), new OfertaRepository(SESSION_FACTORY));
+
+    private static final EstadisticasService ESTADISTICAS_SERVICE =
+            new EstadisticasService(SESSION_FACTORY, new OfertaRepository(SESSION_FACTORY));
 
     private Contexto() {
     }
@@ -55,22 +61,25 @@ public final class Contexto {
     public static ImportacionService getImportacionService() {
         return IMPORTACION_SERVICE;
     }
+
     /**
-     * Devuelve el servicio de estadísticas.
-     *
-     * @return el servicio de estadísticas compartido por toda la aplicación
+     * @return servicio de contactos compartido por toda la aplicación
      */
-    public static EstadisticasService getEstadisticasService() {
-        return ESTADISTICAS_SERVICE;
+    public static ContactoService getContactoService() {
+        return CONTACTO_SERVICE;
     }
+
     /**
-     * Devuelve el servicio de notas.
-     *
-     * @return el servicio de notas compartido por toda la aplicación
+     * @return servicio de notas compartido por toda la aplicación
      */
     public static NotaService getNotaService() {
         return NOTA_SERVICE;
     }
-    private static final EstadisticasService ESTADISTICAS_SERVICE =
-            new EstadisticasService(SESSION_FACTORY, new OfertaRepository(SESSION_FACTORY));
+
+    /**
+     * @return servicio de estadísticas compartido por toda la aplicación
+     */
+    public static EstadisticasService getEstadisticasService() {
+        return ESTADISTICAS_SERVICE;
+    }
 }
