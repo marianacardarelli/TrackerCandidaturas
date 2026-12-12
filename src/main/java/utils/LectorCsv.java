@@ -87,7 +87,7 @@ public final class LectorCsv {
                     + columnas[4] + "' no es válida (dd/MM/yyyy).");
         }
         oferta.setEnlace(columnas[5].trim());
-        oferta.setNotas(columnas[6].trim());
+       // oferta.setNotas(columnas[6].trim());
         return oferta;
     }
 }

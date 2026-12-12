@@ -74,7 +74,7 @@ public class OfertaFormController implements Initializable {
         oferta.setEstado(cmbEstado.getValue());
         oferta.setFechaPostulacion(dpFecha.getValue());
         oferta.setEnlace(txtEnlace.getText().trim());
-        oferta.setNotas(txtNotas.getText().trim());
+        //oferta.setNotas(txtNotas.getText().trim());
         try {
             oferta.setSalario(leerSalario());
             if (ofertaEditada == null) {
@@ -130,6 +130,6 @@ public class OfertaFormController implements Initializable {
         dpFecha.setValue(oferta.getFechaPostulacion());
         txtSalario.setText(oferta.getSalario() == null ? "" : String.valueOf(oferta.getSalario()));
         txtEnlace.setText(oferta.getEnlace());
-        txtNotas.setText(oferta.getNotas());
+       // txtNotas.setText(oferta.getNotas());
     }
 }

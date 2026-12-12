@@ -132,7 +132,7 @@ public class ImportacionJdbcDAO {
             pst.setString(3, oferta.getEstado());
             pst.setDate(4, Date.valueOf(oferta.getFechaPostulacion()));
             pst.setString(5, oferta.getEnlace());
-            pst.setString(6, oferta.getNotas());
+           //pst.setString(6, oferta.getNotas());
             pst.executeUpdate();
         }
     }
