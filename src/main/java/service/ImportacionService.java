@@ -1,31 +1,50 @@
 package service;
 
-import data.ImportacionJdbcDAO;
+import data.EmpresaRepository;
+import data.OfertaRepository;
+import models.Empresa;
 import models.Oferta;
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
 import utils.LectorCsv;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Reglas de negocio de la importación: lee el CSV, valida las candidaturas
- * y las guarda en la base de datos en una sola transacción.
+ * y las guarda en la base de datos en una sola transacción: o se guardan todas
+ * o no se guarda ninguna.
  */
 public class ImportacionService {
 
-    /** DAO con el que se guardan las candidaturas importadas. */
-    private final ImportacionJdbcDAO dao;
+    /** Sector que se asigna a las empresas creadas durante la importación. */
+    private static final String SECTOR_POR_DEFECTO = "Sin especificar";
+
+    private final SessionFactory sf;
+    private final EmpresaRepository empresaRepo;
+    private final OfertaRepository ofertaRepo;
 
     /**
-     * Crea el servicio con el DAO que va a utilizar.
+     * Crea el servicio.
      *
-     * @param dao acceso a los datos de la importación
+     * @param sf fábrica de sesiones de Hibernate
+     * @param empresaRepository repositorio de empresas
+     * @param ofertaRepository repositorio de ofertas
      */
-    public ImportacionService(ImportacionJdbcDAO dao) {
-        this.dao = dao;
+    public ImportacionService(SessionFactory sf, EmpresaRepository empresaRepository,
+                              OfertaRepository ofertaRepository) {
+        this.sf = sf;
+        this.empresaRepo = empresaRepository;
+        this.ofertaRepo = ofertaRepository;
     }
 
     /**
-     * Importa las candidaturas de un CSV que está en resources.
+     * Importa las candidaturas de un CSV que está en resources. Las empresas que no
+     * existen se crean, y las ofertas que ya existen (mismo título y misma empresa)
+     * se omiten. Si ocurre cualquier error se deshace todo.
      *
      * @param ruta ruta del archivo dentro de resources, por ejemplo "/candidaturas.csv"
      * @return número de candidaturas nuevas guardadas
@@ -36,7 +55,47 @@ public class ImportacionService {
         for (int i = 0; i < ofertas.size(); i++) {
             validar(ofertas.get(i), i + 1);
         }
-        return dao.importar(ofertas);
+
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            int importadas = 0;
+            for (Oferta oferta : ofertas) {
+                Empresa empresa = buscarOCrearEmpresa(oferta.getEmpresa().getNombre());
+                if (!ofertaRepo.existeOferta(oferta.getTitulo(), empresa.getId())) {
+                    oferta.setEmpresa(empresa);
+                    ofertaRepo.save(oferta);
+                    importadas++;
+                }
+            }
+            tx.commit();
+            return importadas;
+        } catch (RuntimeException ex) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw ex;
+        }
+    }
+
+    /**
+     * Devuelve la empresa con ese nombre y, si no existe, la crea
+     * con el sector {@link #SECTOR_POR_DEFECTO}. Debe llamarse dentro de una transacción.
+     *
+     * @param nombre nombre de la empresa
+     * @return la empresa existente o recién creada
+     */
+    private Empresa buscarOCrearEmpresa(String nombre) {
+        Optional<Empresa> existente = empresaRepo.findByNombre(nombre);
+        if (existente.isPresent()) {
+            return existente.get();
+        }
+
+        Empresa nueva = new Empresa();
+        nueva.setNombre(nombre);
+        nueva.setSector(SECTOR_POR_DEFECTO);
+        nueva.setFechaRegistro(LocalDate.now());
+        return empresaRepo.save(nueva);
     }
 
     /**

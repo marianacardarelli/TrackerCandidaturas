@@ -89,4 +89,23 @@ public class OfertaRepository implements Repository<Oferta, Long> {
                 .setParameter("id", id)
                 .uniqueResultOptional();
     }
+    /**
+     * Comprueba si ya existe una oferta con ese título en esa empresa.
+     *
+     * @param titulo título de la oferta
+     * @param idEmpresa identificador de la empresa
+     * @return {@code true} si la oferta ya existe
+     */
+    public boolean existeOferta(String titulo, Long idEmpresa) {
+        return !this.sessionFactory.getCurrentSession()
+                .createQuery("""
+                        FROM Oferta o
+                        WHERE o.titulo = :titulo
+                        AND o.empresa.id = :idEmpresa
+                        """, Oferta.class)
+                .setParameter("titulo", titulo)
+                .setParameter("idEmpresa", idEmpresa)
+                .getResultList()
+                .isEmpty();
+    }
 }

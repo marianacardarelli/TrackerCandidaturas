@@ -23,7 +23,7 @@ public final class Contexto {
             new EntrevistaService(new EntrevistaJdbcDAO(DATA_SOURCE));
 
     private static final ImportacionService IMPORTACION_SERVICE =
-            new ImportacionService(new ImportacionJdbcDAO(DATA_SOURCE));
+            new ImportacionService(SESSION_FACTORY, new EmpresaRepository(SESSION_FACTORY), new OfertaRepository(SESSION_FACTORY));
 
     private Contexto() {
     }
