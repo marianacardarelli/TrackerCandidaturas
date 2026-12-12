@@ -1,6 +1,7 @@
 package utils;
 
 import data.*;
+import org.hibernate.SessionFactory;
 import service.EmpresaService;
 import service.EntrevistaService;
 import service.ImportacionService;
@@ -8,17 +9,14 @@ import service.OfertaService;
 
 import javax.sql.DataSource;
 
-/**
- * Crea una sola vez la conexión, los DAO y los servicios de la aplicación
- * y los ofrece a los controladores.
- */
 public final class Contexto {
 
     private static final DataSource DATA_SOURCE = DataSourceFactory.getDataSource();
 
-    private static final EmpresaService EMPRESA_SERVICE =
-            new EmpresaService(new EmpresaJdbcDAO(DATA_SOURCE));
+    private static final SessionFactory SESSION_FACTORY = SessionFactoryProvider.getSessionFactory();
 
+    private static final EmpresaService EMPRESA_SERVICE =
+            new EmpresaService(SESSION_FACTORY, new EmpresaRepository(SESSION_FACTORY));
     private static final OfertaService OFERTA_SERVICE =
             new OfertaService(new OfertaJdbcDAO(DATA_SOURCE));
 
