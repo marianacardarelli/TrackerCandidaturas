@@ -204,8 +204,9 @@ public class OfertasController implements Initializable {
         NavigateTo.cambiarPantalla(tblOfertas, RUTA_ENTREVISTAS);
     }
     /** Cambia a la pantalla de estadísticas. */
+    /** Cambia a la pantalla de estadísticas. */
     @FXML
-    public void estadistica(ActionEvent actionEvent) {
+    private void estadisticas() {
         NavigateTo.cambiarPantalla(tblOfertas, RUTA_ESTADISTICAS);
     }
     /**

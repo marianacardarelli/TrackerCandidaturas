@@ -42,6 +42,15 @@ public class EmpresasController implements Initializable {
     private TableColumn<Empresa, String> colSector;
     @FXML
     private TableColumn<Empresa, LocalDate> colRegistro;
+    private static final String RUTA_CONTACTOS = "/views/contactos-view.fxml";
+    @FXML
+    private Button btnCandidaturas;
+    @FXML
+    private Button btnContactos;
+    @FXML
+    private Button btnEntrevista;
+    @FXML
+    private Button btnEditar;
 
     /**
      * Enlaza las columnas con los datos de {@link Empresa}, activa el filtro por nombre
@@ -162,5 +171,10 @@ public class EmpresasController implements Initializable {
     @FXML
     private void entrevista(ActionEvent evento) {
         NavigateTo.cambiarPantalla((Node) evento.getSource(), "/views/entrevistas-view.fxml");
+    }
+
+    @FXML
+    public void contactos(ActionEvent evento) {
+        NavigateTo.cambiarPantalla((Node) evento.getSource(), RUTA_CONTACTOS);
     }
 }
