@@ -52,8 +52,15 @@ public class OfertasController implements Initializable {
     private static final String RUTA_DETALLE = "/views/oferta-detalle-view.fxml";
     private static final String RUTA_EMPRESAS = "/views/empresas-view.fxml";
     private static final String RUTA_ENTREVISTAS = "/views/entrevistas-view.fxml";
+    private static final String RUTA_ESTADISTICAS = "/views/estadisticas-view.fxml";
     private static final String RUTA_CSV = "/candidaturas.csv";
     private final ImportacionService importacionService = Contexto.getImportacionService();
+    @FXML
+    private Button btnEstadisticas;
+    @FXML
+    private Button btnEntrevista;
+    @FXML
+    private Button btnEmpresas;
 
     /**
      * Enlaza las columnas con los datos de {@link Oferta}, rellena el filtro por estado,
@@ -196,8 +203,11 @@ public class OfertasController implements Initializable {
     private void entrevista() {
         NavigateTo.cambiarPantalla(tblOfertas, RUTA_ENTREVISTAS);
     }
-
-
+    /** Cambia a la pantalla de estadísticas. */
+    @FXML
+    public void estadistica(ActionEvent actionEvent) {
+        NavigateTo.cambiarPantalla(tblOfertas, RUTA_ESTADISTICAS);
+    }
     /**
      * Lee el salario mínimo escrito en el filtro. Acepta coma o punto decimal.
      *
@@ -217,5 +227,6 @@ public class OfertasController implements Initializable {
     private void mostrarAviso(String mensaje) {
         new Alert(Alert.AlertType.WARNING, mensaje, ButtonType.OK).showAndWait();
     }
+
 
 }

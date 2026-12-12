@@ -56,6 +56,14 @@ public final class Contexto {
         return IMPORTACION_SERVICE;
     }
     /**
+     * Devuelve el servicio de estadísticas.
+     *
+     * @return el servicio de estadísticas compartido por toda la aplicación
+     */
+    public static EstadisticasService getEstadisticasService() {
+        return ESTADISTICAS_SERVICE;
+    }
+    /**
      * Devuelve el servicio de notas.
      *
      * @return el servicio de notas compartido por toda la aplicación
@@ -63,4 +71,6 @@ public final class Contexto {
     public static NotaService getNotaService() {
         return NOTA_SERVICE;
     }
+    private static final EstadisticasService ESTADISTICAS_SERVICE =
+            new EstadisticasService(SESSION_FACTORY, new OfertaRepository(SESSION_FACTORY));
 }

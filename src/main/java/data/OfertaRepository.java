@@ -108,4 +108,54 @@ public class OfertaRepository implements Repository<Oferta, Long> {
                 .getResultList()
                 .isEmpty();
     }
+    /**
+     * Cuenta las ofertas de cada empresa, de la que tiene más a la que tiene menos.
+     * Cada fila es un array: [0] nombre de la empresa, [1] número de ofertas.
+     *
+     * @return lista (posiblemente vacía) con una fila por empresa
+     */
+    public List<Object[]> contarPorEmpresa() {
+        return this.sessionFactory.getCurrentSession()
+                .createQuery("""
+                        SELECT o.empresa.nombre, COUNT(o)
+                        FROM Oferta o
+                        GROUP BY o.empresa.nombre
+                        ORDER BY COUNT(o) DESC, o.empresa.nombre ASC
+                        """, Object[].class)
+                .getResultList();
+    }
+
+    /**
+     * Cuenta las ofertas de cada estado.
+     * Cada fila es un array: [0] estado, [1] número de ofertas.
+     *
+     * @return lista (posiblemente vacía) con una fila por estado
+     */
+    public List<Object[]> contarPorEstado() {
+        return this.sessionFactory.getCurrentSession()
+                .createQuery("""
+                        SELECT o.estado, COUNT(o)
+                        FROM Oferta o
+                        GROUP BY o.estado
+                        ORDER BY o.estado ASC
+                        """, Object[].class)
+                .getResultList();
+    }
+
+    /**
+     * Cuenta las ofertas de cada mes de postulación, del más antiguo al más reciente.
+     * Cada fila es un array: [0] año, [1] mes, [2] número de ofertas.
+     *
+     * @return lista (posiblemente vacía) con una fila por mes
+     */
+    public List<Object[]> contarPorMes() {
+        return this.sessionFactory.getCurrentSession()
+                .createQuery("""
+                        SELECT year(o.fechaPostulacion), month(o.fechaPostulacion), COUNT(o)
+                        FROM Oferta o
+                        GROUP BY year(o.fechaPostulacion), month(o.fechaPostulacion)
+                        ORDER BY year(o.fechaPostulacion) ASC, month(o.fechaPostulacion) ASC
+                        """, Object[].class)
+                .getResultList();
+    }
 }
