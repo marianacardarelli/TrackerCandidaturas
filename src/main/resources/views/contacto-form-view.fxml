@@ -120,7 +120,7 @@
             <Insets left="10.0" top="20.0" />
          </VBox.margin>
       </Label>
-      <HBox prefHeight="100.0" prefWidth="200.0">
+      <HBox prefHeight="70.0" prefWidth="200.0">
          <children>
             <Button fx:id="btnCancelar" mnemonicParsing="false" onAction="#cancelar" prefHeight="60.0" prefWidth="100.0" text="Cancelar">
                <HBox.margin>
@@ -133,8 +133,9 @@
                </HBox.margin>
             </Button>
          </children>
+        
          <VBox.margin>
-            <Insets top="20.0" />
+            <Insets />
          </VBox.margin>
       </HBox>
    </children>
