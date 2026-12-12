@@ -9,8 +9,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-
-<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="700.0" prefWidth="420.0" stylesheets="@../css/style.css" fx:controller="controllers.ContactoFormController" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1 ">
+<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="700.0" prefWidth="420.0" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controllers.ContactoFormController">
    <children>
       <Label fx:id="titulo" text="Contacto">
          <font>
@@ -60,7 +59,7 @@
             <Font size="14.0" />
          </font>
       </Label>
-      <TextField fx:id="txtPuesto" prefHeight="26.0" prefWidth="420.0" promptText="Responsable de Selección">
+      <TextField fx:id="txtResponsable" prefHeight="26.0" prefWidth="420.0" promptText="Responsable de Selección">
          <padding>
             <Insets bottom="10.0" left="10.0" top="10.0" />
          </padding>
@@ -135,7 +134,7 @@
             </Button>
          </children>
          <VBox.margin>
-            <Insets top="150.0" />
+            <Insets top="20.0" />
          </VBox.margin>
       </HBox>
    </children>
