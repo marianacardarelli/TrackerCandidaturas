@@ -21,7 +21,7 @@ public final class Contexto {
             new OfertaService(new OfertaJdbcDAO(DATA_SOURCE));
 
     private static final EntrevistaService ENTREVISTA_SERVICE =
-            new EntrevistaService(new EntrevistaJdbcDAO(DATA_SOURCE));
+            new EntrevistaService(SESSION_FACTORY, new EntrevistaRepository(SESSION_FACTORY));
 
     private static final ImportacionService IMPORTACION_SERVICE =
             new ImportacionService(new ImportacionJdbcDAO(DATA_SOURCE));
