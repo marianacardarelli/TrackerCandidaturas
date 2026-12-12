@@ -1,28 +1,31 @@
 package service;
 
-import data.DAO;
+import data.EntrevistaRepository;
 import models.Entrevista;
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
-/**
- * Reglas de negocio de las entrevistas: valida los datos antes de guardarlos
- * y permite consultar las entrevistas de una oferta.
- */
 public class EntrevistaService {
 
-    /** DAO con el que se leen y guardan las entrevistas. */
-    private final DAO<Entrevista> dao;
+    /** Fábrica de sesiones con la que se abren las transacciones. */
+    private final SessionFactory sf;
+
+    /** Repositorio con el que se leen y guardan las entrevistas. */
+    private final EntrevistaRepository repo;
 
     /**
-     * Crea el servicio con el DAO que va a utilizar.
+     * Crea el servicio.
      *
-     * @param dao acceso a los datos de las entrevistas
+     * @param sf   fábrica de sesiones de Hibernate
+     * @param repo repositorio de entrevistas
      */
-    public EntrevistaService(DAO<Entrevista> dao) {
-        this.dao = dao;
+    public EntrevistaService(SessionFactory sf, EntrevistaRepository repo) {
+        this.sf = sf;
+        this.repo = repo;
     }
 
     /**
@@ -31,7 +34,18 @@ public class EntrevistaService {
      * @return lista con todas las entrevistas
      */
     public List<Entrevista> findAll() {
-        return dao.findAll();
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            List<Entrevista> entrevistas = repo.findAll();
+            tx.commit();
+            return entrevistas;
+        } catch (RuntimeException e) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw e;
+        }
     }
 
     /**
@@ -41,9 +55,18 @@ public class EntrevistaService {
      * @return entrevistas de esa oferta
      */
     public List<Entrevista> findByOferta(Long idOferta) {
-        return dao.findAll().stream()
-                .filter(e -> e.getOferta() != null && Objects.equals(e.getOferta().getId(), idOferta))
-                .toList();
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            List<Entrevista> entrevistas = repo.findByOferta(idOferta);
+            tx.commit();
+            return entrevistas;
+        } catch (RuntimeException e) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw e;
+        }
     }
 
     /**
@@ -53,7 +76,18 @@ public class EntrevistaService {
      * @return la entrevista, si existe
      */
     public Optional<Entrevista> findById(Long id) {
-        return dao.findById(id);
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            Optional<Entrevista> entrevista = repo.findById(id);
+            tx.commit();
+            return entrevista;
+        } catch (RuntimeException e) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw e;
+        }
     }
 
     /**
@@ -65,27 +99,74 @@ public class EntrevistaService {
      */
     public Entrevista save(Entrevista entrevista) {
         validar(entrevista);
-        return dao.save(entrevista);
+
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            Entrevista guardada = repo.save(entrevista);
+            tx.commit();
+            return guardada;
+        } catch (RuntimeException e) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw e;
+        }
     }
 
     /**
      * Actualiza una entrevista existente. El id no se modifica.
      *
      * @param entrevista entrevista con los datos nuevos
-     * @throws IllegalArgumentException si algún dato no es válido
+     * @throws IllegalArgumentException si algún dato no es válido o la entrevista no existe
      */
     public void update(Entrevista entrevista) {
         validar(entrevista);
-        dao.update(entrevista);
+
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            Entrevista existente = repo.findById(entrevista.getId())
+                    .orElseThrow(() -> new IllegalArgumentException("La entrevista no existe."));
+
+            existente.setOferta(entrevista.getOferta());
+            existente.setFecha(entrevista.getFecha());
+            existente.setTipo(entrevista.getTipo());
+            existente.setNotas(entrevista.getNotas());
+            existente.setResultado(entrevista.getResultado());
+
+            tx.commit();
+        } catch (RuntimeException e) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw e;
+        }
     }
 
     /**
      * Borra una entrevista.
      *
      * @param id identificador de la entrevista
+     * @throws IllegalArgumentException si la entrevista no existe
      */
     public void deleteById(Long id) {
-        dao.deleteById(id);
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            Entrevista entrevista = repo.findById(id)
+                    .orElseThrow(() -> new IllegalArgumentException("La entrevista no existe."));
+
+            entrevista.getOferta().removeEntrevista(entrevista);
+            repo.delete(entrevista);
+
+            tx.commit();
+        } catch (RuntimeException e) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw e;
+        }
     }
 
     /**
