@@ -2,10 +2,7 @@ package utils;
 
 import data.*;
 import org.hibernate.SessionFactory;
-import service.EmpresaService;
-import service.EntrevistaService;
-import service.ImportacionService;
-import service.OfertaService;
+import service.*;
 
 import javax.sql.DataSource;
 
@@ -22,6 +19,9 @@ public final class Contexto {
 
     private static final EntrevistaService ENTREVISTA_SERVICE =
             new EntrevistaService(SESSION_FACTORY, new EntrevistaRepository(SESSION_FACTORY));
+
+    private static final ContactoService CONTACTO_SERVICE =
+            new ContactoService(SESSION_FACTORY, new ContactoRepository(SESSION_FACTORY));
 
     private static final ImportacionService IMPORTACION_SERVICE =
             new ImportacionService(new ImportacionJdbcDAO(DATA_SOURCE));
@@ -55,5 +55,12 @@ public final class Contexto {
      */
     public static ImportacionService getImportacionService() {
         return IMPORTACION_SERVICE;
+    }
+
+    /**
+     * @return servicio de contactos compartido por toda la aplicación
+     */
+    public static ContactoService getContactoService() {
+        return CONTACTO_SERVICE;
     }
 }
