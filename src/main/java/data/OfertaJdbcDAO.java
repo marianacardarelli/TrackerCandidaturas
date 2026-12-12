@@ -134,7 +134,7 @@ public class OfertaJdbcDAO implements DAO<Oferta> {
         pst.setObject(5, oferta.getFechaPostulacion());
         pst.setString(6, oferta.getEnlace());
         pst.setObject(7, oferta.getSalario());
-        pst.setString(8, oferta.getNotas());
+        //pst.setString(8, oferta.getNotas());
     }
 
     /**
@@ -164,7 +164,7 @@ public class OfertaJdbcDAO implements DAO<Oferta> {
         oferta.setEnlace(rs.getString("enlace"));
         double salario = rs.getDouble("salario");
         oferta.setSalario(rs.wasNull() ? null : salario);
-        oferta.setNotas(rs.getString("notas"));
+       // oferta.setNotas(rs.getString("notas"));
         return oferta;
     }
 }
