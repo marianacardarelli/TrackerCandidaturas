@@ -1,0 +1,73 @@
+package data;
+
+import models.Oferta;
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+
+import java.util.List;
+import java.util.Optional;
+
+public class OfertaRepository implements Repository<Oferta, Long> {
+
+    private final SessionFactory sessionFactory;
+
+    /**
+     * Crea el repositorio.
+     *
+     * @param sf fábrica de sesiones de Hibernate
+     */
+    public OfertaRepository(SessionFactory sf) {
+        this.sessionFactory = sf;
+    }
+
+    @Override
+    public Optional<Oferta> findById(Long id) {
+        return Optional.ofNullable(
+                this.sessionFactory
+                        .getCurrentSession()
+                        .find(Oferta.class, id)
+        );
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>Devuelve las ofertas de la más reciente a la más antigua.</p>
+     */
+    @Override
+    public List<Oferta> findAll() {
+        return this.sessionFactory.getCurrentSession()
+                .createQuery("""
+                        FROM Oferta o
+                        ORDER BY o.fechaPostulacion DESC
+                        """, Oferta.class)
+                .getResultList();
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>Si la oferta ya existe en la base de datos la actualiza (merge); si no, la crea (persist).</p>
+     */
+    @Override
+    public Oferta save(Oferta entity) {
+        Session session = this.sessionFactory.getCurrentSession();
+
+        boolean existe = entity.getId() != 0
+                && session.find(Oferta.class, entity.getId()) != null;
+
+        if (existe) {
+            return session.merge(entity);
+        }
+
+        session.persist(entity);
+        return entity;
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>Al borrar la oferta se borran también sus notas y entrevistas (cascade).</p>
+     */
+    @Override
+    public void delete(Oferta entity) {
+        this.sessionFactory.getCurrentSession().remove(entity);
+    }
+}
