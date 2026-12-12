@@ -4,11 +4,7 @@ import data.*;
 import org.hibernate.SessionFactory;
 import service.*;
 
-import javax.sql.DataSource;
-
 public final class Contexto {
-
-    private static final DataSource DATA_SOURCE = DataSourceFactory.getDataSource();
 
     private static final SessionFactory SESSION_FACTORY = SessionFactoryProvider.getSessionFactory();
 
