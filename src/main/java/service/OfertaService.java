@@ -1,73 +1,170 @@
 package service;
-import data.DAO;
+
+import data.OfertaRepository;
 import models.Oferta;
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
 /**
- * Lógica de negocio de las ofertas. Trabaja contra cualquier {@link DAO},
- * ya sea en memoria o JDBC.
+ * Lógica de negocio de las ofertas. Es la capa responsable de las transacciones:
+ * abre la transacción, llama al repositorio y hace commit o rollback.
  */
 public class OfertaService {
-    /** DAO con el que se leen y guardan las ofertas. */
-    private final DAO<Oferta> dao;
+
+    private final SessionFactory sf;
+    private final OfertaRepository ofertaRepo;
+
     /**
      * Crea el servicio.
-     * @param dao acceso a datos de ofertas
+     *
+     * @param sf fábrica de sesiones de Hibernate
+     * @param ofertaRepository repositorio de ofertas
      */
-    public OfertaService(DAO<Oferta> dao) {
-        this.dao = dao;
+    public OfertaService(SessionFactory sf, OfertaRepository ofertaRepository) {
+        this.sf = sf;
+        this.ofertaRepo = ofertaRepository;
     }
 
     /**
      * Devuelve todas las ofertas.
+     *
      * @return lista de ofertas
      */
     public List<Oferta> findAll() {
-        return dao.findAll();
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            List<Oferta> ofertas = ofertaRepo.findAll();
+            tx.commit();
+            return ofertas;
+        } catch (RuntimeException ex) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw ex;
+        }
     }
+
     /**
      * Busca una oferta por id.
+     *
      * @param id identificador de la oferta
      * @return la oferta, o vacío si no existe
      */
     public Optional<Oferta> findById(long id) {
-        return dao.findById(id);
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            Optional<Oferta> oferta = ofertaRepo.findById(id);
+            tx.commit();
+            return oferta;
+        } catch (RuntimeException ex) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw ex;
+        }
+    }
+
+    /**
+     * Busca una oferta por id con sus notas ya cargadas, para leerlas fuera de la transacción.
+     *
+     * @param id identificador de la oferta
+     * @return la oferta con sus notas, o vacío si no existe
+     */
+    public Optional<Oferta> findByIdConNotas(long id) {
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            Optional<Oferta> oferta = ofertaRepo.findByIdConNotas(id);
+            tx.commit();
+            return oferta;
+        } catch (RuntimeException ex) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw ex;
+        }
     }
 
     /**
      * Valida y guarda una oferta nueva.
+     *
      * @param oferta oferta a guardar
      * @return la oferta guardada, con su id
      * @throws IllegalArgumentException si los datos no son válidos
      */
     public Oferta save(Oferta oferta) {
         validar(oferta);
-        return dao.save(oferta);
+
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            Oferta guardada = ofertaRepo.save(oferta);
+            tx.commit();
+            return guardada;
+        } catch (RuntimeException ex) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw ex;
+        }
     }
 
     /**
      * Valida y actualiza una oferta existente.
+     *
      * @param oferta oferta con los datos nuevos
      * @throws IllegalArgumentException si los datos no son válidos
      */
     public void update(Oferta oferta) {
         validar(oferta);
-        dao.update(oferta);
+
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            ofertaRepo.save(oferta);
+            tx.commit();
+        } catch (RuntimeException ex) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw ex;
+        }
     }
 
     /**
-     * Elimina una oferta.
+     * Elimina una oferta junto con sus notas y entrevistas.
+     *
      * @param id identificador de la oferta
+     * @throws IllegalArgumentException si la oferta no existe
      */
     public void deleteById(long id) {
-        dao.deleteById(id);
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            Optional<Oferta> oferta = ofertaRepo.findById(id);
+            if (oferta.isEmpty()) {
+                throw new IllegalArgumentException("La oferta no existe.");
+            }
+            ofertaRepo.delete(oferta.get());
+            tx.commit();
+        } catch (RuntimeException ex) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw ex;
+        }
     }
 
     /**
      * Cambia el estado de una oferta.
+     *
      * @param oferta oferta a modificar
      * @param estado nuevo estado, uno de {@link Oferta#ESTADOS}
      * @throws IllegalArgumentException si el estado no es válido
@@ -76,13 +173,25 @@ public class OfertaService {
         if (!Oferta.ESTADOS.contains(estado)) {
             throw new IllegalArgumentException("Estado no válido: " + estado);
         }
-        oferta.setEstado(estado);
-        dao.update(oferta);
+
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            oferta.setEstado(estado);
+            ofertaRepo.save(oferta);
+            tx.commit();
+        } catch (RuntimeException ex) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw ex;
+        }
     }
 
     /**
      * Filtra las ofertas combinando empresa, estado, salario mínimo y fecha.
      * Los filtros nulos o vacíos se ignoran.
+     *
      * @param empresa texto contenido en el nombre de la empresa
      * @param estado estado exacto de la oferta
      * @param salarioMinimo salario mínimo
@@ -90,7 +199,7 @@ public class OfertaService {
      * @return ofertas que cumplen todos los filtros indicados
      */
     public List<Oferta> filtrar(String empresa, String estado, Double salarioMinimo, LocalDate desde) {
-        return dao.findAll().stream()
+        return findAll().stream()
                 .filter(o -> empresa == null || empresa.isBlank()
                         || o.getNombreEmpresa().toLowerCase().contains(empresa.toLowerCase()))
                 .filter(o -> estado == null || estado.isBlank() || o.getEstado().equals(estado))
@@ -104,6 +213,7 @@ public class OfertaService {
     /**
      * Comprueba que la oferta tiene título, empresa, estado válido y fecha,
      * y que el salario, si se indica, no es negativo.
+     *
      * @param oferta oferta a validar
      * @throws IllegalArgumentException si algún dato falta o no es válido
      */

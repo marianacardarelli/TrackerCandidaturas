@@ -18,7 +18,7 @@ public final class Contexto {
     private static final EmpresaService EMPRESA_SERVICE =
             new EmpresaService(SESSION_FACTORY, new EmpresaRepository(SESSION_FACTORY));
     private static final OfertaService OFERTA_SERVICE =
-            new OfertaService(new OfertaJdbcDAO(DATA_SOURCE));
+            new OfertaService(SESSION_FACTORY, new OfertaRepository(SESSION_FACTORY));
 
     private static final EntrevistaService ENTREVISTA_SERVICE =
             new EntrevistaService(new EntrevistaJdbcDAO(DATA_SOURCE));

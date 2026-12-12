@@ -70,4 +70,23 @@ public class OfertaRepository implements Repository<Oferta, Long> {
     public void delete(Oferta entity) {
         this.sessionFactory.getCurrentSession().remove(entity);
     }
+
+    /**
+     * Busca una oferta por id con sus notas ya cargadas (LEFT JOIN FETCH), para poder
+     * leerlas fuera de la transacción sin LazyInitializationException.
+     * Las entrevistas no se cargan aquí: Hibernate no permite traer dos listas a la vez.
+     *
+     * @param id identificador de la oferta
+     * @return la oferta con sus notas, si existe
+     */
+    public Optional<Oferta> findByIdConNotas(Long id) {
+        return this.sessionFactory.getCurrentSession()
+                .createQuery("""
+                        FROM Oferta o
+                        LEFT JOIN FETCH o.notas
+                        WHERE o.id = :id
+                        """, Oferta.class)
+                .setParameter("id", id)
+                .uniqueResultOptional();
+    }
 }
