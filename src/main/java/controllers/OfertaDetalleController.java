@@ -46,6 +46,14 @@ public class OfertaDetalleController implements Initializable {
     private TableColumn<Entrevista, LocalDate> colFechaEntrevista;
 
     private final EntrevistaService entrevistaService = Contexto.getEntrevistaService();
+    @FXML
+    private ListView lvNotas;
+    @FXML
+    private Button btnEliminarNota;
+    @FXML
+    private Button btnAnadirNota;
+    @FXML
+    private TextField txtNota;
 
     /**
      * Enlaza las columnas de la tabla de entrevistas con los datos de {@link Entrevista}.
@@ -75,5 +83,13 @@ public class OfertaDetalleController implements Initializable {
         lblNotas.setText("Notas: " + oferta.getNotas());
         tblEntrevistas.setItems(FXCollections.observableArrayList(
                 entrevistaService.findByOferta(oferta.getId())));
+    }
+
+    @FXML
+    public void eliminarNota(ActionEvent actionEvent) {
+    }
+
+    @FXML
+    public void anadirNota(ActionEvent actionEvent) {
     }
 }

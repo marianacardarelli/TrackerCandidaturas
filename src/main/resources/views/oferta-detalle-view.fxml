@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-
-<VBox prefHeight="700.0" prefWidth="420.0" spacing="10.0" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controllers.OfertaDetalleController">
+<VBox prefHeight="700.0" prefWidth="420.0" spacing="6.0" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controllers.OfertaDetalleController">
    <padding>
       <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
    </padding>
@@ -18,32 +21,32 @@
             <Font size="22.0" />
          </font>
       </Label>
-      <Label fx:id="lblEmpresa" text="Empresa">
+      <Label fx:id="lblEmpresa" styleClass="dato" text="Empresa">
          <font>
             <Font size="18.0" />
          </font>
       </Label>
-      <Label fx:id="lblEstado" text="Estado">
+      <Label fx:id="lblEstado" styleClass="dato" text="Estado">
          <font>
             <Font size="18.0" />
          </font>
       </Label>
-      <Label fx:id="lblFecha" text="Fecha">
+      <Label fx:id="lblFecha" styleClass="dato" text="Fecha">
          <font>
             <Font size="18.0" />
          </font>
       </Label>
-      <Label fx:id="lblSalario" text="Salario">
+      <Label fx:id="lblSalario" styleClass="dato" text="Salario">
          <font>
             <Font size="18.0" />
          </font>
       </Label>
-      <Label fx:id="lblEnlace" text="Enlace">
+      <Label fx:id="lblEnlace" styleClass="dato" text="Enlace">
          <font>
             <Font size="18.0" />
          </font>
       </Label>
-      <Label fx:id="lblNotas" text="Notas" wrapText="true">
+      <Label fx:id="lblNotas" styleClass="dato" text="Notas" wrapText="true">
          <font>
             <Font size="18.0" />
          </font>
@@ -63,5 +66,18 @@
             <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
          </columnResizePolicy>
       </TableView>
+      <Label text="Notas">
+         <font>
+            <Font size="20.0" />
+         </font>
+      </Label>
+      <ListView fx:id="lvNotas" minHeight="120.0" prefHeight="140.0" prefWidth="200.0" />
+      <TextField fx:id="txtNota" promptText="Escribe una nota..." />
+      <HBox prefHeight="100.0" prefWidth="200.0" spacing="10.0">
+         <children>
+            <Button fx:id="btnAnadirNota" mnemonicParsing="false" onAction="#anadirNota" styleClass="boton-primario" text="Añadir Nota " />
+            <Button fx:id="btnEliminarNota" mnemonicParsing="false" onAction="#eliminarNota" styleClass="boton-secundario" text="Eliminar Nota" />
+         </children>
+      </HBox>
    </children>
 </VBox>

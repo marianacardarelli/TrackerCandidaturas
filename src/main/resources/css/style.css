@@ -133,3 +133,7 @@
 .boton-secundario:hover {
     -fx-background-color: #F7F5FD;
 }
+
+.dato {
+    -fx-font-size: 14px;
+}
