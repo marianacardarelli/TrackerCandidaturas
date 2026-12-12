@@ -1,57 +1,62 @@
 
-create table if not exists Empresa
-(
-    id             bigint auto_increment primary key,
-    nombre         varchar(100) not null unique,
-    sector         varchar(100) null,
-    web            varchar(255) null,
-    fecha_registro date         not null default (current_date)
-    );
+insert into Empresa (nombre, sector, web) values ('Indra', 'Consultoría tecnológica', 'https://www.indracompany.com');
+insert into Empresa (nombre, sector, web) values ('Accenture', 'Consultoría tecnológica', 'https://www.accenture.com');
+insert into Empresa (nombre, sector, web) values ('Telefónica', 'Telecomunicaciones', 'https://www.telefonica.com');
+insert into Empresa (nombre, sector, web) values ('Capgemini', 'Consultoría tecnológica', 'https://www.capgemini.com');
+insert into Empresa (nombre, sector, web) values ('BBVA', 'Banca', 'https://www.bbva.com');
 
-create table if not exists Oferta
-(
-    id                bigint auto_increment primary key,
-    id_empresa        bigint       not null,
-    titulo            varchar(150) not null,
-    descripcion       varchar(2000) null,
-    estado            varchar(20)  not null default 'pendiente',
-    fecha_postulacion date         null,
-    enlace            varchar(500) null,
-    salario           double       null,
-    constraint fk_oferta_empresa foreign key (id_empresa) references Empresa (id) on delete restrict,
-    index idx_oferta_estado (estado),
-    index idx_oferta_fecha (fecha_postulacion)
-    );
+insert into Oferta (id_empresa, titulo, estado, fecha_postulacion, enlace, salario) values ((select id from Empresa where nombre = 'Indra'), 'Desarrollador Java', 'rechazado', '2026-08-03', 'https://www.indracompany.com/es/empleo', 24000);
+insert into Oferta (id_empresa, titulo, estado, fecha_postulacion, enlace, salario) values ((select id from Empresa where nombre = 'Accenture'), 'Desarrollador Backend Junior', 'entrevista', '2026-08-07', 'https://www.accenture.com/es-es/careers', 26000);
+insert into Oferta (id_empresa, titulo, estado, fecha_postulacion, enlace, salario) values ((select id from Empresa where nombre = 'Telefónica'), 'Analista Programador', 'aceptado', '2026-08-12', 'https://www.telefonica.com/es/trabaja-con-nosotros', 30000);
+insert into Oferta (id_empresa, titulo, estado, fecha_postulacion, enlace, salario) values ((select id from Empresa where nombre = 'Capgemini'), 'Desarrollador Full Stack', 'rechazado', '2026-08-18', 'https://www.capgemini.com/es-es/carreras', 25000);
+insert into Oferta (id_empresa, titulo, estado, fecha_postulacion, enlace, salario) values ((select id from Empresa where nombre = 'BBVA'), 'Programador Java Junior', 'entrevista', '2026-08-25', 'https://www.bbva.com/es/trabaja-con-nosotros', 27000);
+insert into Oferta (id_empresa, titulo, estado, fecha_postulacion, enlace, salario) values ((select id from Empresa where nombre = 'Indra'), 'Desarrollador de Aplicaciones Móviles', 'pendiente', '2026-09-02', 'https://www.indracompany.com/es/empleo', null);
+insert into Oferta (id_empresa, titulo, estado, fecha_postulacion, enlace, salario) values ((select id from Empresa where nombre = 'Accenture'), 'Técnico de Desarrollo de Software', 'rechazado', '2026-09-09', 'https://www.accenture.com/es-es/careers', 23000);
+insert into Oferta (id_empresa, titulo, estado, fecha_postulacion, enlace, salario) values ((select id from Empresa where nombre = 'Telefónica'), 'Desarrollador Frontend', 'entrevista', '2026-09-15', 'https://www.telefonica.com/es/trabaja-con-nosotros', 28000);
+insert into Oferta (id_empresa, titulo, estado, fecha_postulacion, enlace, salario) values ((select id from Empresa where nombre = 'BBVA'), 'Desarrollador Java', 'aceptado', '2026-09-21', 'https://www.bbva.com/es/trabaja-con-nosotros', 32000);
+insert into Oferta (id_empresa, titulo, estado, fecha_postulacion, enlace, salario) values ((select id from Empresa where nombre = 'Capgemini'), 'Ingeniero de Software Junior', 'pendiente', '2026-09-28', 'https://www.capgemini.com/es-es/carreras', null);
+insert into Oferta (id_empresa, titulo, estado, fecha_postulacion, enlace, salario) values ((select id from Empresa where nombre = 'Indra'), 'Desarrollador Backend', 'rechazado', '2026-10-05', 'https://www.indracompany.com/es/empleo', 29000);
+insert into Oferta (id_empresa, titulo, estado, fecha_postulacion, enlace, salario) values ((select id from Empresa where nombre = 'Accenture'), 'Programador Web', 'pendiente', '2026-10-09', 'https://www.accenture.com/es-es/careers', null);
+insert into Oferta (id_empresa, titulo, estado, fecha_postulacion, enlace, salario) values ((select id from Empresa where nombre = 'Telefónica'), 'Desarrollador Java Junior', 'entrevista', '2026-10-13', 'https://www.telefonica.com/es/trabaja-con-nosotros', 26500);
+insert into Oferta (id_empresa, titulo, estado, fecha_postulacion, enlace, salario) values ((select id from Empresa where nombre = 'BBVA'), 'Analista de Datos Junior', 'pendiente', '2026-10-19', 'https://www.bbva.com/es/trabaja-con-nosotros', null);
+insert into Oferta (id_empresa, titulo, estado, fecha_postulacion, enlace, salario) values ((select id from Empresa where nombre = 'Capgemini'), 'Desarrollador Full Stack Junior', 'aceptado', '2026-10-22', 'https://www.capgemini.com/es-es/carreras', 31000);
 
-create table if not exists Entrevista
-(
-    id         bigint auto_increment primary key,
-    id_oferta  bigint       not null,
-    fecha      date         not null,
-    tipo       varchar(20)  not null,
-    notas      varchar(1000) null,
-    resultado  varchar(20)  not null default 'pendiente',
-    constraint fk_entrevista_oferta foreign key (id_oferta) references Oferta (id) on delete cascade
-    );
 
-create table if not exists Nota
-(
-    id         bigint auto_increment primary key,
-    id_oferta  bigint        not null,
-    contenido  varchar(1000) not null,
-    fecha      date          not null default (current_date),
-    constraint fk_nota_oferta foreign key (id_oferta) references Oferta (id) on delete cascade
-    );
+insert into Nota (id_oferta, contenido, fecha) values ((select id from Oferta where titulo = 'Desarrollador Java' and id_empresa = (select id from Empresa where nombre = 'Indra')), 'Rechazado por falta de experiencia previa', '2026-08-03');
+insert into Nota (id_oferta, contenido, fecha) values ((select id from Oferta where titulo = 'Desarrollador Backend Junior' and id_empresa = (select id from Empresa where nombre = 'Accenture')), 'Entrevista técnica realizada y pendiente de respuesta', '2026-08-07');
+insert into Nota (id_oferta, contenido, fecha) values ((select id from Oferta where titulo = 'Analista Programador' and id_empresa = (select id from Empresa where nombre = 'Telefónica')), 'Oferta aceptada con incorporación en septiembre', '2026-08-12');
+insert into Nota (id_oferta, contenido, fecha) values ((select id from Oferta where titulo = 'Desarrollador Full Stack' and id_empresa = (select id from Empresa where nombre = 'Capgemini')), 'Piden más de dos años de experiencia', '2026-08-18');
+insert into Nota (id_oferta, contenido, fecha) values ((select id from Oferta where titulo = 'Programador Java Junior' and id_empresa = (select id from Empresa where nombre = 'BBVA')), 'Segunda entrevista con el equipo técnico', '2026-08-25');
+insert into Nota (id_oferta, contenido, fecha) values ((select id from Oferta where titulo = 'Desarrollador de Aplicaciones Móviles' and id_empresa = (select id from Empresa where nombre = 'Indra')), 'CV enviado por LinkedIn', '2026-09-02');
+insert into Nota (id_oferta, contenido, fecha) values ((select id from Oferta where titulo = 'Técnico de Desarrollo de Software' and id_empresa = (select id from Empresa where nombre = 'Accenture')), 'Proceso cerrado sin entrevista', '2026-09-09');
+insert into Nota (id_oferta, contenido, fecha) values ((select id from Oferta where titulo = 'Desarrollador Frontend' and id_empresa = (select id from Empresa where nombre = 'Telefónica')), 'Primera entrevista con recursos humanos', '2026-09-15');
+insert into Nota (id_oferta, contenido, fecha) values ((select id from Oferta where titulo = 'Desarrollador Java' and id_empresa = (select id from Empresa where nombre = 'BBVA')), 'Contrato de prácticas confirmado', '2026-09-21');
+insert into Nota (id_oferta, contenido, fecha) values ((select id from Oferta where titulo = 'Ingeniero de Software Junior' and id_empresa = (select id from Empresa where nombre = 'Capgemini')), 'Esperando respuesta tras enviar la prueba técnica', '2026-09-28');
+insert into Nota (id_oferta, contenido, fecha) values ((select id from Oferta where titulo = 'Desarrollador Backend' and id_empresa = (select id from Empresa where nombre = 'Indra')), 'Han elegido a otro candidato', '2026-10-05');
+insert into Nota (id_oferta, contenido, fecha) values ((select id from Oferta where titulo = 'Programador Web' and id_empresa = (select id from Empresa where nombre = 'Accenture')), 'Solicitud enviada desde su web', '2026-10-09');
+insert into Nota (id_oferta, contenido, fecha) values ((select id from Oferta where titulo = 'Desarrollador Java Junior' and id_empresa = (select id from Empresa where nombre = 'Telefónica')), 'Entrevista online programada para la semana próxima', '2026-10-13');
+insert into Nota (id_oferta, contenido, fecha) values ((select id from Oferta where titulo = 'Analista de Datos Junior' and id_empresa = (select id from Empresa where nombre = 'BBVA')), 'Contacto por LinkedIn', '2026-10-19');
+insert into Nota (id_oferta, contenido, fecha) values ((select id from Oferta where titulo = 'Desarrollador Full Stack Junior' and id_empresa = (select id from Empresa where nombre = 'Capgemini')), 'Oferta aceptada y pendiente de firmar el contrato', '2026-10-22');
 
-create table if not exists Contacto
-(
-    id             bigint auto_increment primary key,
-    id_empresa     bigint        not null,
-    nombre         varchar(100)  not null,
-    email          varchar(150)  not null,
-    telefono       varchar(20)   null,
-    puesto         varchar(100)  not null,
-    fecha_contacto date          not null default (current_date),
-    notas          varchar(1000) null,
-    constraint fk_contacto_empresa foreign key (id_empresa) references Empresa (id) on delete restrict
-    );
+insert into Entrevista (id_oferta, fecha, tipo, notas, resultado) values ((select id from Oferta where titulo = 'Desarrollador Java' and id_empresa = (select id from Empresa where nombre = 'Indra')), '2026-08-08', 'telefonica', 'Llamada de filtro sin continuidad', 'negativo');
+insert into Entrevista (id_oferta, fecha, tipo, notas, resultado) values ((select id from Oferta where titulo = 'Desarrollador Backend Junior' and id_empresa = (select id from Empresa where nombre = 'Accenture')), '2026-08-10', 'telefonica', 'Primera llamada con recursos humanos', 'positivo');
+insert into Entrevista (id_oferta, fecha, tipo, notas, resultado) values ((select id from Oferta where titulo = 'Desarrollador Backend Junior' and id_empresa = (select id from Empresa where nombre = 'Accenture')), '2026-08-17', 'tecnica', 'Prueba técnica realizada, pendiente de respuesta', 'pendiente');
+insert into Entrevista (id_oferta, fecha, tipo, notas, resultado) values ((select id from Oferta where titulo = 'Analista Programador' and id_empresa = (select id from Empresa where nombre = 'Telefónica')), '2026-08-16', 'telefonica', 'Llamada con el responsable de selección', 'positivo');
+insert into Entrevista (id_oferta, fecha, tipo, notas, resultado) values ((select id from Oferta where titulo = 'Analista Programador' and id_empresa = (select id from Empresa where nombre = 'Telefónica')), '2026-08-21', 'tecnica', 'Prueba de Java superada', 'positivo');
+insert into Entrevista (id_oferta, fecha, tipo, notas, resultado) values ((select id from Oferta where titulo = 'Analista Programador' and id_empresa = (select id from Empresa where nombre = 'Telefónica')), '2026-08-26', 'presencial', 'Reunión final en las oficinas', 'positivo');
+insert into Entrevista (id_oferta, fecha, tipo, notas, resultado) values ((select id from Oferta where titulo = 'Desarrollador Full Stack' and id_empresa = (select id from Empresa where nombre = 'Capgemini')), '2026-08-26', 'tecnica', 'No superó la prueba de SQL', 'negativo');
+insert into Entrevista (id_oferta, fecha, tipo, notas, resultado) values ((select id from Oferta where titulo = 'Programador Java Junior' and id_empresa = (select id from Empresa where nombre = 'BBVA')), '2026-08-29', 'online', 'Videollamada con el equipo técnico', 'positivo');
+insert into Entrevista (id_oferta, fecha, tipo, notas, resultado) values ((select id from Oferta where titulo = 'Programador Java Junior' and id_empresa = (select id from Empresa where nombre = 'BBVA')), '2026-09-06', 'presencial', 'Segunda entrevista con el equipo técnico', 'pendiente');
+insert into Entrevista (id_oferta, fecha, tipo, notas, resultado) values ((select id from Oferta where titulo = 'Desarrollador Frontend' and id_empresa = (select id from Empresa where nombre = 'Telefónica')), '2026-09-20', 'telefonica', 'Llamada inicial, esperando fecha para la siguiente fase', 'pendiente');
+insert into Entrevista (id_oferta, fecha, tipo, notas, resultado) values ((select id from Oferta where titulo = 'Desarrollador Java' and id_empresa = (select id from Empresa where nombre = 'BBVA')), '2026-09-24', 'online', 'Entrevista por videollamada', 'positivo');
+insert into Entrevista (id_oferta, fecha, tipo, notas, resultado) values ((select id from Oferta where titulo = 'Desarrollador Java' and id_empresa = (select id from Empresa where nombre = 'BBVA')), '2026-09-29', 'tecnica', 'Ejercicio de programación resuelto', 'positivo');
+insert into Entrevista (id_oferta, fecha, tipo, notas, resultado) values ((select id from Oferta where titulo = 'Desarrollador Backend' and id_empresa = (select id from Empresa where nombre = 'Indra')), '2026-10-11', 'tecnica', 'Piden más experiencia en Spring', 'negativo');
+insert into Entrevista (id_oferta, fecha, tipo, notas, resultado) values ((select id from Oferta where titulo = 'Desarrollador Java Junior' and id_empresa = (select id from Empresa where nombre = 'Telefónica')), '2026-10-17', 'tecnica', 'Entrevista técnica pendiente de resultado', 'pendiente');
+insert into Entrevista (id_oferta, fecha, tipo, notas, resultado) values ((select id from Oferta where titulo = 'Desarrollador Full Stack Junior' and id_empresa = (select id from Empresa where nombre = 'Capgemini')), '2026-10-25', 'online', 'Presentación y preguntas generales', 'positivo');
+insert into Entrevista (id_oferta, fecha, tipo, notas, resultado) values ((select id from Oferta where titulo = 'Desarrollador Full Stack Junior' and id_empresa = (select id from Empresa where nombre = 'Capgemini')), '2026-10-31', 'presencial', 'Entrevista final con el director técnico', 'positivo');
+
+insert into Contacto (id_empresa, nombre, email, telefono, puesto, fecha_contacto, notas) values ((select id from Empresa where nombre = 'Indra'), 'Laura Gómez', 'laura.gomez@indra.es', '600111222', 'Responsable de selección', '2026-08-02', 'Contacto por LinkedIn');
+insert into Contacto (id_empresa, nombre, email, telefono, puesto, fecha_contacto, notas) values ((select id from Empresa where nombre = 'Accenture'), 'Carlos Ruiz', 'carlos.ruiz@accenture.com', null, 'Tech Recruiter', '2026-08-06', 'Me escribió tras ver mi CV');
+insert into Contacto (id_empresa, nombre, email, telefono, puesto, fecha_contacto, notas) values ((select id from Empresa where nombre = 'Telefónica'), 'Marta Sánchez', 'marta.sanchez@telefonica.com', '600333444', 'Jefa de equipo de desarrollo', '2026-08-15', null);
+insert into Contacto (id_empresa, nombre, email, telefono, puesto, fecha_contacto, notas) values ((select id from Empresa where nombre = 'BBVA'), 'Javier Torres', 'javier.torres@bbva.com', '600555666', 'Responsable de talento', '2026-08-24', 'Conocido en una feria de empleo');
+insert into Contacto (id_empresa, nombre, email, telefono, puesto, fecha_contacto, notas) values ((select id from Empresa where nombre = 'Capgemini'), 'Elena Díaz', 'elena.diaz@capgemini.com', null, 'Directora técnica', '2026-10-30', 'Presente en la entrevista final');
