@@ -59,7 +59,7 @@
             <Font size="14.0" />
          </font>
       </Label>
-      <TextField fx:id="txtResponsable" prefHeight="26.0" prefWidth="420.0" promptText="Responsable de Selección">
+      <TextField fx:id="txtPuesto" prefHeight="26.0" prefWidth="420.0" promptText="Puesto en la empresa">
          <padding>
             <Insets bottom="10.0" left="10.0" top="10.0" />
          </padding>
