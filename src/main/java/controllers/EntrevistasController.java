@@ -43,6 +43,16 @@ public class EntrevistasController implements Initializable {
     private TableColumn<Entrevista, String> colResultado;
     @FXML
     private ComboBox<String> cmbResultado;
+    @FXML
+    private Button btnNueva;
+    @FXML
+    private Button btnBorrar;
+    @FXML
+    private Button btnCandidaturas;
+    @FXML
+    private Button btnEditar;
+    @FXML
+    private Button btnEmpresas;
 
     /**
      * Enlaza las columnas con los datos de {@link Entrevista}, rellena el filtro
